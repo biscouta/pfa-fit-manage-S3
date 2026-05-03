@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard Admin - FitManage{% endblock %}
+
+{% block content %}
+<section class="section">
+    <div class="container">
+        
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--sp-6);">
+            <div>
+                <h2 style="margin: 0;">Dashboard Administrateur</h2>
+                <p class="text-muted" style="margin-top: 5px;">Gérez les utilisateurs, abonnements et le planning.</p>
+            </div>
+            <div style="display: flex; gap: var(--sp-2);">
+                <a href="{% url 'ajouter_cours_collectif' %}" class="btn btn-primary">+ Planifier un Cours</a>
+                <a href="{% url 'add_coach' %}" class="btn btn-outline">+ Ajouter Coach</a>
+            </div>
+        </div>
+        
+        <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--sp-4); margin-bottom: var(--sp-8);">
+            <!-- Cartes statistiques -->
+            <div class="card text-center" style="padding: var(--sp-4); border-left: 4px solid var(--primary);">
+                <h3 style="font-size: 2.5rem; color: var(--primary); margin-bottom: var(--sp-2);">{{ stats.total_users }}</h3>
+                <p class="text-muted">Total Utilisateurs</p>
+            </div>
+            <div class="card text-center" style="padding: var(--sp-4); border-left: 4px solid var(--gray-400);">
+                <h3 style="font-size: 2.5rem; margin-bottom: var(--sp-2);">{{ stats.admins }}</h3>
+                <p class="text-muted">Administrateurs</p>
+            </div>
+            <div class="card text-center" style="padding: var(--sp-4); border-left: 4px solid var(--success, #28a745);">
+                <h3 style="font-size: 2.5rem; margin-bottom: var(--sp-2);">{{ stats.membres }}</h3>
+                <p class="text-muted">Membres</p>
+            </div>
+            <div class="card text-center" style="padding: var(--sp-4); border-left: 4px solid var(--info, #17a2b8);">
+                <h3 style="font-size: 2.5rem; margin-bottom: var(--sp-2);">{{ stats.coachs }}</h3>
+                <p class="text-muted">Coachs</p>
+            </div>
+        </div>
+
+        <div style="margin-bottom: var(--sp-4);">
+            <h3>Liste des Utilisateurs</h3>
+        </div>
+        
+        <div class="card" style="overflow-x: auto;">
+            <table style="width: 100%; text-align: left; border-collapse: collapse;">
+                <thead>
+                    <tr style="border-bottom: 2px solid var(--gray-700);">
+                        <th style="padding: var(--sp-3);">ID</th>
+                        <th style="padding: var(--sp-3);">Nom d'utilisateur</th>
+                        <th style="padding: var(--sp-3);">Email</th>
+                        <th style="padding: var(--sp-3);">Rôle</th>
+                        <th style="padding: var(--sp-3);">Abonnement</th>
+                        <th style="padding: var(--sp-3);">Statut</th>
+                        <th style="padding: var(--sp-3); text-align: right;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in users %}
+                    <tr style="border-bottom: 1px solid var(--gray-800);">
+                        <td style="padding: var(--sp-3);">{{ u.id }}</td>
+                        <td style="padding: var(--sp-3);"><strong>{{ u.username }}</strong></td>
+                        <td style="padding: var(--sp-3);">{{ u.email|default:"—" }}</td>
+                        <td style="padding: var(--sp-3);">
+                            <span class="badge" style="background: var(--gray-700); padding: 4px 8px; border-radius: 4px; font-size: 0.85rem;">
+                                {{ u.get_role_display|default:u.role }}
+                            </span>
+                        </td>
+                        <td style="padding: var(--sp-3);">
+                            {% if u.role == 'membre' %}
+                                {% if hasattr|default:False %}
+                                    <!-- Fallback if hasattr wasn't needed, Django template deals with DoesNotExist gracefully usually, but let's be safe -->
+                                {% endif %}
+                                {% if u.membre.abonnement_actif %}
+                                    <span style="color: #28a745;">À jour</span>
+                                {% else %}
+                                    <span style="color: #dc3545;">Impayé</span>
+                                {% endif %}
+                            {% else %}
+                                <span class="text-muted">—</span>
+                            {% endif %}
+                        </td>
+                        <td style="padding: var(--sp-3);">
+                            {% if u.is_active %}
+                                <span style="color: #28a745;">Actif</span>
+                            {% else %}
+                                <span style="color: #dc3545;">Inactif</span>
+                            {% endif %}
+                        </td>
+                        <td style="padding: var(--sp-3); text-align: right;">
+                            {% if u != request.user %}
+                            <form method="post" action="{% url 'toggle_user_status' u.id %}" style="display: inline-block;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-outline btn-sm" style="{% if u.is_active %}border-color: #dc3545; color: #dc3545;{% else %}border-color: #28a745; color: #28a745;{% endif %} padding: 2px 8px;">
+                                    {% if u.is_active %}Désactiver{% else %}Activer{% endif %}
+                                </button>
+                            </form>
+                            <form method="post" action="{% url 'delete_user' u.id %}" style="display: inline-block; margin-left: 5px;" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cet utilisateur ?');">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-primary btn-sm" style="padding: 2px 8px; background: #dc3545; border-color: #dc3545;">
+                                    Supprimer
+                                </button>
+                            </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" style="padding: var(--sp-4); text-align: center;" class="text-muted">Aucun utilisateur trouvé.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,191 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- SEO -->
+  <title>{% block title %}FitManage — Gestion de Salle de Sport{% endblock %}</title>
+  <meta name="description" content="{% block meta_description %}FitManage, la plateforme intelligente de gestion de salle de sport : membres, abonnements, coachs, cours & paiements.{% endblock %}">
+
+  <!-- CSS Principal -->
+  <link rel="stylesheet" href="{% static 'css/main.css' %}" />
+
+  <!-- Favicons (optionnel) -->
+  <!--<link rel="icon" href="{% static 'img/favicon.ico' %}">-->
+
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+  <!-- ═══════════ NAVBAR ═══════════ -->
+  <nav class="navbar" id="main-navbar">
+    <a href="{% url 'home' %}" class="navbar__brand">
+      <div class="navbar__logo">
+        <img src="{% static 'img/logo.svg' %}" alt="FitManage" class="navbar__logo-img">
+      </div>
+      Fit<span>Manage</span>
+    </a>
+
+    <!-- Liens principaux -->
+    <div class="navbar__menu" id="nav-menu">
+      <a href="{% url 'home' %}"
+         class="navbar__link {% block nav_accueil %}{% endblock %}">Accueil</a>
+      <a href="{% url 'planning_cours' %}"
+         class="navbar__link {% block nav_planning %}{% endblock %}">Planning</a>
+      <a href="#tarifs"
+         class="navbar__link {% block nav_tarifs %}{% endblock %}">Tarifs</a>
+      {% if user.is_authenticated and user.role == 'coach' %}
+        <a href="{% url 'espace_coach' %}" class="navbar__link">Espace Coach</a>
+      {% else %}
+        <a href="{% url 'planning_cours' %}" class="navbar__link">Coachs &amp; Cours</a>
+      {% endif %}
+      <a href="{% url 'contact' %}"
+         class="navbar__link {% block nav_contact %}{% endblock %}">Contact</a>
+
+      <!-- Bouton connexion / utilisateur -->
+      {% if user.is_authenticated %}
+        <div class="navbar__user flex items-center gap-4">
+          <span class="text-muted" style="font-size:var(--fs-sm);">
+            {{ user.get_full_name|default:user.username }}
+          </span>
+
+          {% if user.role == 'admin' or user.is_superuser %}
+            <a href="{% url 'custom_dashboard' %}" class="btn btn-outline btn-sm" id="nav-btn-dashboard">Dashboard</a>
+          {% endif %}
+
+          {% if user.role == 'membre' %}
+            <a href="{% url 'espace_membre' %}" class="btn btn-outline btn-sm {% block nav_membre %}{% endblock %}" id="nav-btn-espace-membre">Mon Espace</a>
+          {% endif %}
+
+          {% if user.role == 'coach' %}
+            <a href="{% url 'espace_coach' %}" class="btn btn-outline btn-sm {% block nav_coach %}{% endblock %}" id="nav-btn-espace-coach">Espace Coach</a>
+          {% endif %}
+
+          <a href="{% url 'logout' %}" class="btn btn-primary btn-sm" id="nav-btn-logout">Déconnexion</a>
+        </div>
+      {% else %}
+        <div class="flex items-center gap-4" style="display: flex; gap: 10px;">
+          <a href="{% url 'login' %}" class="btn btn-outline btn-sm" id="nav-btn-login">Connexion</a>
+          <a href="{% url 'register' %}" class="btn btn-primary btn-sm" id="nav-btn-register">Authentification</a>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Hamburger mobile -->
+    <button class="navbar__hamburger" id="hamburger" aria-label="Menu"
+            style="display:none; background:none; border:none; color:var(--white); font-size:1.5rem;">
+      ☰
+    </button>
+  </nav>
+
+  <!-- ═══════════ MESSAGES DJANGO ═══════════ -->
+  {% if messages %}
+    <div class="container" style="padding-top:var(--sp-4);">
+      {% for msg in messages %}
+        <div class="alert alert-{% if msg.tags == 'error' %}danger{% else %}{{ msg.tags }}{% endif %}">
+          {{ msg }}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- ═══════════ CONTENU PRINCIPAL ═══════════ -->
+  <main id="main-content">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- ═══════════ FOOTER ═══════════ -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer__grid">
+        <!-- Brand -->
+        <div>
+          <div class="footer__brand">Fit<span>Manage</span></div>
+          <p class="footer__desc">
+            La plateforme de gestion intelligente pour votre salle de sport.
+            Membres, abonnements, coachs et paiements — tout en un.
+          </p>
+        </div>
+
+        <!-- Navigation -->
+        <div>
+          <div class="footer__title">Navigation</div>
+          <ul class="footer__links">
+            <li><a href="{% url 'home' %}" class="footer__link">Accueil</a></li>
+            <li><a href="#tarifs" class="footer__link">Tarifs</a></li>
+            <li><a href="{% url 'planning_cours' %}" class="footer__link">Nos Coachs</a></li>
+            <li><a href="{% url 'contact' %}" class="footer__link">Contact</a></li>
+          </ul>
+        </div>
+
+        <!-- Services -->
+        <div>
+          <div class="footer__title">Services</div>
+          <ul class="footer__links">
+            <li><a href="#" class="footer__link">Membres</a></li>
+            <li><a href="#" class="footer__link">Abonnements</a></li>
+            <li><a href="#" class="footer__link">Cours</a></li>
+            <li><a href="#" class="footer__link">Paiements</a></li>
+          </ul>
+        </div>
+
+        <!-- Contact -->
+        <div>
+          <div class="footer__title">Contact</div>
+          <ul class="footer__links">
+            <li><span class="footer__link">Casablanca, Maroc</span></li>
+            <li><span class="footer__link">+212 6XX XXX XXX</span></li>
+            <li><span class="footer__link">contact@fitmanage.ma</span></li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Bottom bar -->
+      <div class="footer__bottom">
+        <span>© 2025 FitManage — Tous droits réservés</span>
+        <span>Développé au Maroc</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ═══════════ JS MINIMAL ═══════════ -->
+  <script>
+    // Hamburger menu mobile
+    const hamburger = document.getElementById('hamburger');
+    const navMenu   = document.getElementById('nav-menu');
+    if (hamburger && navMenu) {
+      hamburger.addEventListener('click', () => {
+        navMenu.classList.toggle('open');
+      });
+    }
+
+    // Afficher hamburger en mobile
+    function checkMobile() {
+      if (window.innerWidth <= 768) {
+        hamburger && (hamburger.style.display = 'block');
+      } else {
+        hamburger && (hamburger.style.display = 'none');
+        navMenu  && navMenu.classList.remove('open');
+      }
+    }
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+
+    // Navbar scroll effect
+    const navbar = document.getElementById('main-navbar');
+    window.addEventListener('scroll', () => {
+      if (window.scrollY > 30) {
+        navbar.style.background = 'rgba(10,10,10,0.98)';
+        navbar.style.boxShadow = '0 2px 32px rgba(0,0,0,0.5)';
+      } else {
+        navbar.style.background = 'rgba(10,10,10,0.92)';
+        navbar.style.boxShadow = 'none';
+      }
+    });
+  </script>
+
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

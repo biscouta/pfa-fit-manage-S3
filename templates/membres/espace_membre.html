@@ -1,0 +1,282 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Mon Espace — FitManage{% endblock %}
+{% block meta_description %}Votre espace personnel FitManage : cours réservés, historique et suivi de progression.{% endblock %}
+{% block nav_membre %}active{% endblock %}
+
+{% block extra_css %}
+<style>
+  .chart-container { position: relative; height: 200px; }
+</style>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+{% endblock %}
+
+{% block content %}
+<section class="espace-page">
+  <div class="container">
+
+    <!-- En-tête -->
+    <div class="espace-header anim-fade-up">
+      <div class="espace-avatar">{{ user.username|first|upper }}</div>
+      <div>
+        <h1 class="espace-title">Bonjour, {{ user.get_full_name|default:user.username }}</h1>
+        <p class="espace-subtitle">Votre tableau de bord personnel</p>
+      </div>
+      <a href="{% url 'planning_cours' %}" class="btn btn-primary" id="btn-voir-planning">
+        Voir le planning →
+      </a>
+    </div>
+
+    <!-- Stats rapides -->
+    <div class="stats-grid anim-fade-up delay-1">
+      <div class="stat-card" id="stat-total-cours">
+        <div class="stat-card__icon"><img src="{% static 'img/icon-empty.svg' %}" alt="Cours réservés"></div>
+        <div class="stat-card__info">
+          <div class="stat-card__value">{{ total_cours }}</div>
+          <div class="stat-card__label">Cours réservés (total)</div>
+        </div>
+      </div>
+      <div class="stat-card" id="stat-cours-avenir">
+        <div class="stat-card__icon"><img src="{% static 'img/icon-empty.svg' %}" alt="Cours à venir"></div>
+        <div class="stat-card__info">
+          <div class="stat-card__value">{{ cours_a_venir }}</div>
+          <div class="stat-card__label">Cours à venir</div>
+        </div>
+      </div>
+      <div class="stat-card" id="stat-poids">
+        <div class="stat-card__icon"><img src="{% static 'img/icon-empty.svg' %}" alt="Dernier poids"></div>
+        <div class="stat-card__info">
+          <div class="stat-card__value">
+            {% if derniere_progression and derniere_progression.poids_kg %}
+              {{ derniere_progression.poids_kg }} kg
+            {% else %}—{% endif %}
+          </div>
+          <div class="stat-card__label">Dernier poids mesuré</div>
+        </div>
+      </div>
+      <div class="stat-card" id="stat-niveau">
+        <div class="stat-card__icon"><img src="{% static 'img/icon-empty.svg' %}" alt="Niveau fitness"></div>
+        <div class="stat-card__info">
+          <div class="stat-card__value">
+            {% if user.membre %}{{ user.membre.get_niveau_fitness_display }}{% else %}—{% endif %}
+          </div>
+          <div class="stat-card__label">Niveau Fitness</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Grille principale -->
+    <div class="espace-grid">
+
+      <!-- ── Cours à venir ─────────────────────────────── -->
+      <div class="espace-section anim-fade-up delay-2" id="section-cours-avenir">
+        <div class="espace-section__header">
+          <h2 class="espace-section__title">Mes cours à venir</h2>
+          <a href="{% url 'planning_cours' %}" class="btn btn-ghost btn-sm">+ Réserver</a>
+        </div>
+
+        {% if reservations_avenir %}
+          <div class="reservation-list">
+            {% for res in reservations_avenir %}
+              <div class="reservation-item" id="reservation-{{ res.id }}">
+                <div class="reservation-item__date">
+                  <span class="res-day">{{ res.cours.date_heure|date:"d" }}</span>
+                  <span class="res-month">{{ res.cours.date_heure|date:"M" }}</span>
+                </div>
+                <div class="reservation-item__info">
+                  <div class="res-title">{{ res.cours.titre }}</div>
+                  <div class="res-meta">
+                    {{ res.cours.date_heure|date:"H:i" }} &nbsp;·&nbsp;
+                    {{ res.cours.coach.get_full_name|default:res.cours.coach.username }} &nbsp;·&nbsp;
+                    {{ res.cours.duree_minutes }} min
+                  </div>
+                </div>
+                <div class="reservation-item__status">
+                  {% if res.statut == 'confirmee' %}
+                    <span class="badge badge-green">Confirmé</span>
+                  {% else %}
+                    <span class="badge badge-red">Attente</span>
+                  {% endif %}
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="empty-mini">
+            <span class="empty-mini__icon"><img src="{% static 'img/icon-empty.svg' %}" alt="Aucun cours"></span>
+            <p>Aucun cours à venir.<br><a href="{% url 'planning_cours' %}" class="text-red">Parcourir le planning →</a></p>
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- ── Recommandations IA ─────────────────────────────── -->
+      <div class="espace-section anim-fade-up delay-2" id="section-recommandations" style="margin-top: var(--sp-8);">
+        <div class="espace-section__header">
+          <h2 class="espace-section__title">Recommandations pour vous</h2>
+          <span class="badge badge-primary" style="background: linear-gradient(135deg, #e53935 0%, #b71c1c 100%);">Propulsé par l'IA</span>
+        </div>
+
+        {% if cours_recommandes %}
+          <div class="reservation-list">
+            {% for cours in cours_recommandes %}
+              <div class="reservation-item">
+                <div class="reservation-item__date">
+                  <span class="res-day">{{ cours.date_heure|date:"d" }}</span>
+                  <span class="res-month">{{ cours.date_heure|date:"M" }}</span>
+                </div>
+                <div class="reservation-item__info">
+                  <div class="res-title">{{ cours.titre }}</div>
+                  <div class="res-meta">
+                    {{ cours.date_heure|date:"H:i" }} &nbsp;·&nbsp;
+                    {{ cours.coach.get_full_name|default:cours.coach.username }} &nbsp;·&nbsp;
+                    {{ cours.duree_minutes }} min
+                  </div>
+                </div>
+                <div class="reservation-item__status">
+                  <a href="{% url 'planning_cours' %}" class="btn btn-sm btn-outline-primary">S'inscrire</a>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="empty-mini">
+            <span class="empty-mini__icon"><img src="{% static 'img/icon-empty.svg' %}" alt="Recommandations"></span>
+            <p>Continuez à participer aux cours pour obtenir des recommandations personnalisées basées sur l'IA.</p>
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- ── Graphique de progression ──────────────────── -->
+      <div class="espace-section anim-fade-up delay-3" id="section-progression">
+        <div class="espace-section__header">
+          <h2 class="espace-section__title">Suivi de progression</h2>
+        </div>
+        {% if prog_dates %}
+          <div class="chart-container">
+            <canvas id="progressionChart"></canvas>
+          </div>
+        {% else %}
+          <div class="empty-mini">
+            <span class="empty-mini__icon"><img src="{% static 'img/icon-empty.svg' %}" alt="Aucune progression"></span>
+            <p>Aucune donnée de progression.<br><span class="text-muted">Votre coach ajoutera vos données ici.</span></p>
+          </div>
+        {% endif %}
+
+        <!-- Dernières entrées -->
+        {% if progressions %}
+        <div class="progression-table mt-4">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Poids (kg)</th>
+                <th>Tour de taille (cm)</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for p in progressions %}
+                <tr>
+                  <td>{{ p.date|date:"d/m/Y" }}</td>
+                  <td>{{ p.poids_kg|default:"—" }}</td>
+                  <td>{{ p.tour_taille_cm|default:"—" }}</td>
+                  <td class="text-muted" style="max-width:200px;">{{ p.notes|truncatechars:60|default:"—" }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% endif %}
+      </div>
+
+    </div><!-- /.espace-grid -->
+
+    <!-- Historique complet -->
+    <div class="espace-section anim-fade-up delay-4" id="section-historique" style="margin-top: var(--sp-8);">
+      <div class="espace-section__header">
+        <h2 class="espace-section__title">Historique des séances</h2>
+      </div>
+      {% if reservations_historique %}
+        <div class="table-wrapper">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Cours</th>
+                <th>Coach</th>
+                <th>Date</th>
+                <th>Durée</th>
+                <th>Statut</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for res in reservations_historique %}
+                <tr>
+                  <td><strong style="color:var(--white);">{{ res.cours.titre }}</strong></td>
+                  <td>{{ res.cours.coach.get_full_name|default:res.cours.coach.username }}</td>
+                  <td>{{ res.cours.date_heure|date:"d/m/Y H:i" }}</td>
+                  <td>{{ res.cours.duree_minutes }} min</td>
+                  <td>
+                    {% if res.statut == 'confirmee' %}
+                      <span class="badge badge-green">✓ Participé</span>
+                    {% elif res.statut == 'annulee' %}
+                      <span class="badge badge-red">Annulé</span>
+                    {% else %}
+                      <span class="badge badge-gray">{{ res.statut }}</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <div class="empty-mini">
+          <span class="empty-mini__icon"><img src="{% static 'img/icon-empty.svg' %}" alt="Aucun cours passé"></span>
+          <p>Aucun cours passé pour le moment.</p>
+        </div>
+      {% endif %}
+    </div>
+
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+{% if prog_dates %}
+<script>
+  const labels = {{ prog_dates|safe }};
+  const data   = {{ prog_poids|safe }};
+
+  const ctx = document.getElementById('progressionChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        label: 'Poids (kg)',
+        data,
+        borderColor: '#e53935',
+        backgroundColor: 'rgba(229,57,53,0.10)',
+        borderWidth: 2.5,
+        tension: 0.4,
+        pointBackgroundColor: '#e53935',
+        pointRadius: 5,
+        fill: true,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { labels: { color: '#b0b0b0', font: { family: 'Inter' } } }
+      },
+      scales: {
+        x: { ticks: { color: '#888' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+        y: { ticks: { color: '#888' }, grid: { color: 'rgba(255,255,255,0.05)' } }
+      }
+    }
+  });
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Paiement - FitManage{% endblock %}
+
+{% block content %}
+<div class="container section">
+    <div class="text-center" style="margin-bottom: var(--spacing-lg);">
+        <span class="badge badge-primary">Étape 2 sur 3</span>
+        <h1 class="section__title" style="margin-top: var(--spacing-sm);">Paiement Sécurisé</h1>
+        <p class="text-muted">Finalisez votre inscription pour la formule <strong>{{ formule.nom }}</strong>.</p>
+    </div>
+
+    <div class="grid" style="grid-template-columns: 1fr; max-width: 500px; margin: 0 auto;">
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-md); padding-bottom: var(--spacing-sm); border-bottom: 1px solid var(--border-color);">
+                <span class="text-muted">Total à payer :</span>
+                <span style="font-size: var(--fs-lg); font-weight: 700; color: var(--primary-color);">{{ formule.prix }} DH</span>
+            </div>
+
+            <form method="post" action="{% url 'onboarding_paiement' formule.id %}">
+                {% csrf_token %}
+                <div class="form-group" style="margin-bottom: var(--spacing-md);">
+                    <label class="form-label">Numéro de carte</label>
+                    <input type="text" class="form-input" placeholder="0000 0000 0000 0000" required>
+                </div>
+                
+                <div class="grid" style="grid-template-columns: 1fr 1fr; gap: var(--spacing-sm); margin-bottom: var(--spacing-md);">
+                    <div class="form-group">
+                        <label class="form-label">Expiration</label>
+                        <input type="text" class="form-input" placeholder="MM/YY" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">CVC</label>
+                        <input type="text" class="form-input" placeholder="123" required>
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom: var(--spacing-lg);">
+                    <label class="form-label">Nom sur la carte</label>
+                    <input type="text" class="form-input" placeholder="JOHN DOE" value="{{ user.get_full_name }}" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Confirmer le paiement</button>
+            </form>
+            
+            <div class="text-center" style="margin-top: var(--spacing-sm);">
+                <small class="text-muted">🔒 Paiement 100% sécurisé (Simulation)</small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

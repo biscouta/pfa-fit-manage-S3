@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Contact & Aide — FitManage{% endblock %}
+{% block nav_contact %}active{% endblock %}
+
+{% block extra_css %}
+<style>
+  .contact-page {
+    padding: var(--sp-12) 0;
+  }
+  .contact-header {
+    text-align: center;
+    margin-bottom: var(--sp-10);
+  }
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--sp-8);
+  }
+  @media(min-width: 768px) {
+    .contact-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .help-menu, .contact-info {
+    background: var(--surface);
+    border: 1px solid var(--surface-light);
+    border-radius: var(--radius-lg);
+    padding: var(--sp-6);
+  }
+  .help-title {
+    font-size: var(--fs-xl);
+    color: var(--white);
+    margin-bottom: var(--sp-4);
+    border-bottom: 1px solid var(--surface-light);
+    padding-bottom: var(--sp-2);
+  }
+  .faq-item {
+    margin-bottom: var(--sp-4);
+  }
+  .faq-question {
+    font-weight: 600;
+    color: var(--white);
+    margin-bottom: var(--sp-1);
+    font-size: var(--fs-base);
+  }
+  .faq-answer {
+    color: var(--text-muted);
+    font-size: var(--fs-sm);
+  }
+  .contact-card {
+    display: flex;
+    align-items: center;
+    gap: var(--sp-4);
+    background: var(--bg-dark);
+    padding: var(--sp-4);
+    border-radius: var(--radius);
+    margin-bottom: var(--sp-4);
+    transition: transform 0.2s;
+  }
+  .contact-card:hover {
+    transform: translateY(-2px);
+    border: 1px solid var(--primary);
+  }
+  .contact-icon {
+    font-size: 2rem;
+    background: linear-gradient(135deg, #e53935 0%, #b71c1c 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .contact-details h4 {
+    margin: 0;
+    color: var(--white);
+    font-size: var(--fs-lg);
+  }
+  .contact-details p {
+    margin: 0;
+    color: var(--text-muted);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="contact-page container">
+  <div class="contact-header anim-fade-up">
+    <h1>Centre d'Aide & <span class="text-red">Contact</span></h1>
+    <p class="text-muted" style="max-width: 600px; margin: 0 auto;">
+      Besoin d'aide avec votre espace, votre abonnement ou nos cours ?
+      Consultez notre FAQ ou contactez notre équipe, nous sommes là pour vous.
+    </p>
+  </div>
+
+  <div class="contact-grid">
+    <!-- Menu d'aide / FAQ -->
+    <div class="help-menu anim-fade-up delay-1">
+      <h2 class="help-title">Menu d'Aide (FAQ)</h2>
+      
+      <div class="faq-item">
+        <div class="faq-question">Comment réserver un cours ?</div>
+        <div class="faq-answer">Allez dans la rubrique "Planning" depuis votre Espace Membre ou depuis le menu principal, choisissez le cours souhaité et cliquez sur "Réserver".</div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">Où voir mon suivi de progression ?</div>
+        <div class="faq-answer">Votre progression est mise à jour par votre coach et est consultable directement sur la page d'accueil de votre "Espace Membre", sous forme de graphique.</div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">Comment modifier mon abonnement ?</div>
+        <div class="faq-answer">Si vous souhaitez changer de formule, veuillez contacter l'administration via les numéros ci-contre ou vous présenter à l'accueil de la salle.</div>
+      </div>
+
+      <div class="faq-item">
+        <div class="faq-question">Puis-je annuler une réservation ?</div>
+        <div class="faq-answer">Oui, vous pouvez annuler jusqu'à 2 heures avant le début du cours depuis l'historique de vos cours dans votre espace.</div>
+      </div>
+    </div>
+
+    <!-- Contacts Staff & Admin -->
+    <div class="contact-info anim-fade-up delay-2">
+      <h2 class="help-title">Nos Coordonnées</h2>
+      <p class="text-muted mb-6">N'hésitez pas à appeler directement l'un de nos responsables si vous avez une urgence ou une demande spécifique.</p>
+
+      <div class="contact-card">
+        <div class="contact-icon"></div>
+        <div class="contact-details">
+          <h4>Administration (Général)</h4>
+          <p>+212 600 11 22 33</p>
+          <p style="font-size: var(--fs-xs);">Pour les abonnements et paiements</p>
+        </div>
+      </div>
+
+      <div class="contact-card">
+        <div class="contact-icon"></div>
+        <div class="contact-details">
+          <h4>Staff / Accueil Salles</h4>
+          <p>+212 600 44 55 66</p>
+          <p style="font-size: var(--fs-xs);">Pour les questions sur le matériel et l'accès</p>
+        </div>
+      </div>
+
+      <div class="contact-card">
+        <div class="contact-icon"></div>
+        <div class="contact-details">
+          <h4>Support Technique</h4>
+          <p>support@fitmanage.ma</p>
+          <p style="font-size: var(--fs-xs);">En cas de problème technique sur la plateforme</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+{% endblock %}

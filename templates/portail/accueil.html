@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}FitManage — Bienvenue dans votre Salle de Sport{% endblock %}
+{% block meta_description %}FitManage : gérez votre salle de sport intelligemment. Abonnements, coachs, cours et paiements en un seul endroit.{% endblock %}
+
+{% block nav_accueil %}active{% endblock %}
+
+{% block content %}
+
+<!-- ═══════════════════════════════════════════════
+     HERO
+════════════════════════════════════════════════ -->
+<section class="hero" id="hero">
+  <div class="container" style="display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-8); align-items: center;">
+    <div class="hero__content anim-fade-up">
+
+      <div class="hero__tag">
+        Plateforme #1 au Maroc
+      </div>
+
+      <h1 class="hero__title">
+        La gestion de salle de sport<br>
+        <em style="color: var(--primary);">réinventée</em>
+      </h1>
+
+      <p class="hero__subtitle">
+        FitManage centralise vos membres, abonnements, coachs, cours et
+        paiements dans une interface moderne et puissante.
+      </p>
+
+      <div class="hero__actions">
+        <a href="{% url 'register' %}" class="btn btn-primary btn-lg">Rejoindre maintenant</a>
+        <a href="#tarifs" class="btn btn-outline btn-lg">Voir les tarifs</a>
+      </div>
+      
+      <!-- Statistiques flottantes -->
+      <div class="flex gap-4 mt-8 flex-wrap anim-fade-up delay-3" style="margin-top: 2rem;">
+        <div class="stat-badge glass">
+          <div class="stat-badge__number">500+</div>
+          <div class="stat-badge__label">Membres actifs</div>
+        </div>
+        <div class="stat-badge glass">
+          <div class="stat-badge__number">20+</div>
+          <div class="stat-badge__label">Coachs certifiés</div>
+        </div>
+        <div class="stat-badge glass">
+          <div class="stat-badge__number">50+</div>
+          <div class="stat-badge__label">Cours / semaine</div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="hero__image anim-fade-up delay-2" style="position: relative; overflow: hidden; border-radius: var(--radius-lg); box-shadow: 0 20px 40px rgba(0,0,0,0.5);">
+        <img src="{% static 'img/hero.png' %}" alt="Fitness Gym" style="width: 100%; height: auto; display: block; border-left: 4px solid var(--primary);">
+        <div style="position: absolute; inset: 0; background: linear-gradient(to right, rgba(10,10,10,0.8) 0%, transparent 50%); pointer-events: none;"></div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ═══════════════════════════════════════════════
+     FONCTIONNALITÉS
+════════════════════════════════════════════════ -->
+<section class="section" id="fonctionnalites">
+  <div class="container">
+    <div class="text-center mb-8 anim-fade-up">
+      <div class="section-tag">Fonctionnalités</div>
+      <h2 class="section-title">Tout ce dont vous avez besoin</h2>
+      <p class="section-subtitle" style="margin:0 auto;">
+        Une suite complète d'outils pour gérer chaque aspect de votre salle de sport.
+      </p>
+    </div>
+
+    <div class="grid grid-3">
+      <!-- Membres -->
+      <div class="card anim-fade-up delay-1">
+        <div class="card__icon"><img src="{% static 'img/icon-members.svg' %}" alt="Gestion des Membres"></div>
+        <div class="card__title">Gestion des Membres</div>
+        <p class="card__text">
+          Inscriptions, fiches personnelles, historique de présence et
+          suivi complet de chaque membre.
+        </p>
+      </div>
+
+      <!-- Abonnements -->
+      <div class="card anim-fade-up delay-2">
+        <div class="card__icon"><img src="{% static 'img/icon-subscriptions.svg' %}" alt="Abonnements"></div>
+        <div class="card__title">Abonnements</div>
+        <p class="card__text">
+          Plans mensuels, annuels, à la séance. Renouvellements automatiques
+          et alertes d'expiration.
+        </p>
+      </div>
+
+      <!-- Paiements -->
+      <div class="card anim-fade-up delay-3">
+        <div class="card__icon"><img src="{% static 'img/icon-payments.svg' %}" alt="Paiements"></div>
+        <div class="card__title">Paiements</div>
+        <p class="card__text">
+          Suivi des encaissements, historique des transactions et
+          rapports financiers en temps réel.
+        </p>
+      </div>
+
+      <!-- Coachs -->
+      <div class="card anim-fade-up delay-1">
+        <div class="card__icon"><img src="{% static 'img/icon-coach.svg' %}" alt="Coachs"></div>
+        <div class="card__title">Coachs</div>
+        <p class="card__text">
+          Profils, spécialités, planning hebdomadaire et suivi des
+          performances de vos entraîneurs.
+        </p>
+      </div>
+
+      <!-- Cours -->
+      <div class="card anim-fade-up delay-2">
+        <div class="card__icon"><img src="{% static 'img/icon-planning.svg' %}" alt="Planning des Cours"></div>
+        <div class="card__title">Planning des Cours</div>
+        <p class="card__text">
+          Planifiez vos séances collectives, gérez les inscriptions et
+          les capacités par cours.
+        </p>
+      </div>
+
+      <!-- Rapports -->
+      <div class="card anim-fade-up delay-3">
+        <div class="card__icon"><img src="{% static 'img/icon-reports.svg' %}" alt="Rapports"></div>
+        <div class="card__title">Rapports & Analytics</div>
+        <p class="card__text">
+          Tableaux de bord, exports PDF/Excel, indicateurs clés de
+          performance de votre établissement.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<!-- ═══════════════════════════════════════════════
+     ABONNEMENTS / TARIFS
+════════════════════════════════════════════════ -->
+<section class="section" id="tarifs">
+  <div class="container">
+    <div class="text-center mb-8 anim-fade-up">
+      <div class="section-tag">Tarifs</div>
+      <h2 class="section-title">Nos Abonnements</h2>
+      <p class="section-subtitle" style="margin:0 auto;">
+        Des formules adaptées à chaque objectif et chaque budget.
+      </p>
+    </div>
+
+    <div class="grid grid-3">
+      <!-- Mensuel -->
+      <div class="plan-card anim-fade-up delay-1">
+        <div class="plan-name">Mensuel</div>
+        <div class="plan-price">299 <span>DH / mois</span></div>
+        <ul class="plan-features">
+          <li class="plan-feature">Accès illimité 1 mois</li>
+          <li class="plan-feature">Vestiaires & douches</li>
+          <li class="plan-feature">Accès au planning des cours</li>
+          <li class="plan-feature">Application mobile</li>
+        </ul>
+        <a href="#" class="btn btn-ghost w-full">Choisir ce plan</a>
+      </div>
+
+      <!-- Annuel — Featured -->
+      <div class="plan-card featured anim-fade-up delay-2">
+        <div class="plan-badge">⭐ Meilleur offre</div>
+        <div class="plan-name">Annuel</div>
+        <div class="plan-price">2 499 <span>DH / an</span></div>
+        <ul class="plan-features">
+          <li class="plan-feature">Accès illimité 12 mois</li>
+          <li class="plan-feature">Vestiaires & douches</li>
+          <li class="plan-feature">Cours collectifs inclus</li>
+          <li class="plan-feature">1 séance coach offerte</li>
+          <li class="plan-feature">Application mobile premium</li>
+        </ul>
+        <a href="#" class="btn btn-primary w-full">Choisir ce plan</a>
+      </div>
+
+      <!-- À la séance -->
+      <div class="plan-card anim-fade-up delay-3">
+        <div class="plan-name">À la séance</div>
+        <div class="plan-price">50 <span>DH / séance</span></div>
+        <ul class="plan-features">
+          <li class="plan-feature">Accès à la demande</li>
+          <li class="plan-feature">Vestiaires & douches</li>
+          <li class="plan-feature">Sans engagement</li>
+          <li class="plan-feature">Valable 3 mois</li>
+        </ul>
+        <a href="#" class="btn btn-ghost w-full">Choisir ce plan</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="divider">
+
+<section class="section" id="cta" style="padding-bottom: var(--sp-24);">
+  <div class="container text-center">
+    <div class="glass" style="position: relative; overflow: hidden; max-width: 900px; margin: 0 auto; border-color: rgba(229,57,53,0.20); text-align: left; display: grid; grid-template-columns: 1fr 1fr; border-radius: var(--radius-lg);">
+      <div style="padding: var(--sp-12) var(--sp-8); position: relative; z-index: 2; background: linear-gradient(to right, rgba(10,10,10,0.95) 0%, rgba(10,10,10,0.8) 100%);">
+        <div class="section-tag" style="margin-bottom: var(--sp-4);">Commencez aujourd'hui</div>
+        <h2 class="section-title" style="margin-bottom: var(--sp-4); text-align: left;">
+          Prêt à transformer votre salle ?
+        </h2>
+        <p style="color: var(--gray-400); margin-bottom: var(--sp-8); font-size: var(--fs-lg);">
+          Rejoignez des centaines de salles qui font confiance à FitManage.
+        </p>
+        <div class="flex gap-4 flex-wrap">
+          <a href="{% url 'register' %}" class="btn btn-primary btn-lg">Créer un compte</a>
+          <a href="{% url 'contact' %}" class="btn btn-outline btn-lg">Nous contacter</a>
+        </div>
+      </div>
+      <div style="position: relative; border-left: 2px solid var(--primary);">
+        <img src="{% static 'img/cta.png' %}" alt="Fitness Motivation" style="width: 100%; height: 100%; object-fit: cover; display: block;">
+      </div>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Choisir un abonnement - FitManage{% endblock %}
+
+{% block content %}
+<div class="container section">
+    <div class="text-center" style="margin-bottom: var(--spacing-xl);">
+        <span class="badge badge-primary">Étape 1 sur 3</span>
+        <h1 class="section__title" style="margin-top: var(--spacing-sm);">Choisissez votre abonnement</h1>
+        <p class="text-muted">Pour activer votre espace membre, veuillez sélectionner une formule.</p>
+    </div>
+
+    <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--spacing-lg);">
+        {% for formule in formules %}
+        <div class="card" style="text-align: center; border: 2px solid transparent; transition: var(--transition); {% if formule.type_formule == 'annuel' %}border-color: var(--primary-color);{% endif %}">
+            {% if formule.type_formule == 'annuel' %}
+            <div class="badge badge-primary" style="position: absolute; top: -15px; right: -15px; font-size: var(--fs-sm);">Populaire</div>
+            {% endif %}
+            
+            <h3 style="color: var(--primary-color); margin-bottom: var(--spacing-sm);">{{ formule.nom }}</h3>
+            <div style="font-size: 2.5rem; font-weight: 700; color: var(--text-color); margin-bottom: var(--spacing-md);">
+                {{ formule.prix }} <span style="font-size: var(--fs-md); font-weight: 400; color: var(--muted-color);">DH</span>
+            </div>
+            
+            <ul style="list-style: none; padding: 0; margin-bottom: var(--spacing-lg); color: var(--muted-color);">
+                <li style="margin-bottom: var(--spacing-xs);">✔️ Accès salle 7j/7</li>
+                <li style="margin-bottom: var(--spacing-xs);">✔️ Réservation cours collectifs</li>
+                <li style="margin-bottom: var(--spacing-xs);">✔️ Durée : {{ formule.duree_jours }} jours</li>
+            </ul>
+
+            <a href="{% url 'onboarding_paiement' formule.id %}" class="btn {% if formule.type_formule == 'annuel' %}btn-primary{% else %}btn-outline{% endif %}" style="width: 100%;">Sélectionner</a>
+        </div>
+        {% empty %}
+        <div class="card text-center" style="grid-column: 1 / -1;">
+            <p class="text-muted">Aucune formule disponible pour le moment.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

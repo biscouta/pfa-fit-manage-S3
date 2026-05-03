@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Planning des cours — FitManage{% endblock %}
+{% block meta_description %}Consultez et réservez vos cours collectifs : Yoga, Zumba, Musculation et plus encore.{% endblock %}
+{% block nav_planning %}active{% endblock %}
+
+{% block content %}
+<section class="planning-page">
+  <div class="container">
+
+    <!-- En-tête -->
+    <div class="planning-header anim-fade-up">
+      <div>
+        <div class="section-tag">Planning</div>
+        <h1 class="planning-title">Cours Collectifs</h1>
+        <p class="planning-subtitle">Réservez vos séances en un clic. Places limitées — inscrivez-vous tôt !</p>
+      </div>
+      <div class="planning-legend">
+        <span class="legend-item"><span class="legend-dot green"></span>Places disponibles</span>
+        <span class="legend-item"><span class="legend-dot orange"></span>Presque complet</span>
+        <span class="legend-item"><span class="legend-dot red"></span>Complet</span>
+      </div>
+    </div>
+
+    <!-- Grille des cours -->
+    {% if cours_data %}
+      <div class="cours-grid">
+        {% for item in cours_data %}
+          <div class="cours-card anim-fade-up delay-{{ forloop.counter }}" id="cours-{{ item.cours.id }}">
+
+            <!-- Badge statut -->
+            <div class="cours-card__status">
+              {% if item.ma_reservation %}
+                {% if item.ma_reservation.statut == 'confirmee' %}
+                  <span class="status-badge status-inscrit">Inscrit</span>
+                {% else %}
+                  <span class="status-badge status-attente">Liste d'attente</span>
+                {% endif %}
+              {% elif item.complet %}
+                <span class="status-badge status-complet">Complet</span>
+              {% elif item.places_restantes <= 3 %}
+                <span class="status-badge status-urgent">{{ item.places_restantes }} place{{ item.places_restantes|pluralize }} restante{{ item.places_restantes|pluralize }}</span>
+              {% else %}
+                <span class="status-badge status-dispo">{{ item.places_restantes }} places</span>
+              {% endif %}
+            </div>
+
+            <!-- Contenu -->
+            <div class="cours-card__body">
+              <div class="cours-card__icon"><img src="{% static 'img/icon-session.svg' %}" alt="Séance"></div>
+
+              <div class="cours-card__meta">
+                <div class="cours-meta-item">
+                  <span class="meta-icon"></span>
+                  <span>{{ item.cours.coach.get_full_name|default:item.cours.coach.username }}</span>
+                </div>
+                <div class="cours-meta-item">
+                  <span class="meta-icon"></span>
+                  <span>{{ item.cours.date_heure|date:"l d F" }}</span>
+                </div>
+                <div class="cours-meta-item">
+                  <span class="meta-icon"></span>
+                  <span>{{ item.cours.date_heure|date:"H:i" }} — {{ item.cours.duree_minutes }} min</span>
+                </div>
+                <div class="cours-meta-item">
+                  <span class="meta-icon"></span>
+                  <span>{{ item.inscrits }} / {{ item.cours.capacite_max }} inscrits</span>
+                </div>
+              </div>
+
+              <!-- Barre capacité -->
+              <div class="cours-capacity-bar">
+                <div class="capacity-fill {% if item.complet %}full{% elif item.places_restantes <= 3 %}almost{% endif %}"
+                     style="width: {% widthratio item.inscrits item.cours.capacite_max 100 %}%"></div>
+              </div>
+            </div>
+
+            <!-- Action -->
+            <div class="cours-card__footer">
+              <form method="post" action="{% url 'reserver_cours' item.cours.id %}">
+                {% csrf_token %}
+                {% if item.ma_reservation %}
+                  <button type="submit" class="btn btn-outline btn-sm w-full" id="btn-annuler-{{ item.cours.id }}">
+                    Annuler ma réservation
+                  </button>
+                {% elif item.complet %}
+                  <button type="submit" class="btn btn-ghost btn-sm w-full" id="btn-attente-{{ item.cours.id }}">
+                    Rejoindre la liste d'attente
+                  </button>
+                {% else %}
+                  <button type="submit" class="btn btn-primary btn-sm w-full" id="btn-reserver-{{ item.cours.id }}">
+                    Réserver ma place →
+                  </button>
+                {% endif %}
+              </form>
+            </div>
+
+          </div>
+        {% endfor %}
+      </div>
+
+    {% else %}
+      <!-- État vide -->
+      <div class="empty-state">
+        <div class="empty-icon"><img src="{% static 'img/icon-empty.svg' %}" alt="Aucun cours"></div>
+        <h3>Aucun cours à venir</h3>
+        <p>Le planning sera bientôt mis à jour. Revenez vérifier prochainement.</p>
+      </div>
+    {% endif %}
+
+  </div>
+</section>
+{% endblock %}

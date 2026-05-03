@@ -1,0 +1,228 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Espace Coach — FitManage{% endblock %}
+{% block meta_description %}Gérez vos cours collectifs, suivez les performances de vos élèves et ajoutez des fiches de progression.{% endblock %}
+{% block nav_coach %}active{% endblock %}
+
+{% block content %}
+<section class="espace-page">
+  <div class="container">
+
+    <!-- En-tête Coach -->
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--spacing-xl);">
+        <div>
+            <span class="badge badge-primary">Espace Coach</span>
+            <h1 class="section__title" style="margin-top: var(--spacing-sm);">Tableau de Bord</h1>
+            <p class="text-muted">{{ user.get_full_name|default:user.username }}</p>
+        </div>
+        <div style="display: flex; gap: var(--spacing-sm);">
+            <a href="{% url 'ajouter_seance_individuelle' %}" class="btn btn-outline">+ Séance Individuelle</a>
+            <a href="{% url 'ajouter_cours_collectif' %}" class="btn btn-primary">+ Cours Collectif</a>
+        </div>
+    </div>
+
+    <!-- Stats Coach -->
+    <div class="stats-grid anim-fade-up delay-1">
+      <div class="stat-card" id="stat-eleves">
+        <div class="stat-card__icon"><img src="{% static 'img/icon-empty.svg' %}" alt="Élèves actifs"></div>
+        <div class="stat-card__info">
+          <div class="stat-card__value">{{ total_eleves }}</div>
+          <div class="stat-card__label">Élèves actifs</div>
+        </div>
+      </div>
+      <div class="stat-card" id="stat-cours-mois">
+        <div class="stat-card__icon"><img src="{% static 'img/icon-empty.svg' %}" alt="Cours ce mois"></div>
+        <div class="stat-card__info">
+          <div class="stat-card__value">{{ cours_ce_mois }}</div>
+          <div class="stat-card__label">Cours ce mois</div>
+        </div>
+      </div>
+      <div class="stat-card" id="stat-seances">
+        <div class="stat-card__icon"><img src="{% static 'img/icon-empty.svg' %}" alt="Cours à venir"></div>
+        <div class="stat-card__info">
+          <div class="stat-card__value">{{ mes_cours_avenir.count }}</div>
+          <div class="stat-card__label">Cours à venir</div>
+        </div>
+      </div>
+      <div class="stat-card" id="stat-progressions">
+        <div class="stat-card__icon"><img src="{% static 'img/icon-empty.svg' %}" alt="Fiches récentes"></div>
+        <div class="stat-card__info">
+          <div class="stat-card__value">{{ dernieres_progressions.count }}</div>
+          <div class="stat-card__label">Fiches récentes</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Grille principale -->
+    <div class="espace-grid">
+
+      <!-- ── Mes cours à venir ──────────────────────────── -->
+      <div class="espace-section anim-fade-up delay-2" id="section-mes-cours">
+        <div class="espace-section__header">
+          <h2 class="espace-section__title">Mes cours à venir</h2>
+        </div>
+
+        {% if mes_cours_avenir %}
+          <div class="reservation-list">
+            {% for cours in mes_cours_avenir %}
+              {% with inscrits=cours.reservation_set.count %}
+              <div class="reservation-item" id="cours-coach-{{ cours.id }}">
+                <div class="reservation-item__date">
+                  <span class="res-day">{{ cours.date_heure|date:"d" }}</span>
+                  <span class="res-month">{{ cours.date_heure|date:"M" }}</span>
+                </div>
+                <div class="reservation-item__info">
+                  <div class="res-title">{{ cours.titre }}</div>
+                  <div class="res-meta">
+                    {{ cours.date_heure|date:"H:i" }} &nbsp;·&nbsp;
+                    {{ cours.duree_minutes }} min &nbsp;·&nbsp;
+                    {{ inscrits }} / {{ cours.capacite_max }} inscrits
+                  </div>
+                  <!-- Barre de capacité mini -->
+                  <div class="cours-capacity-bar mt-2">
+                    <div class="capacity-fill {% if inscrits >= cours.capacite_max %}full{% elif cours.capacite_max > 0 and inscrits >= cours.capacite_max|add:"-3" %}almost{% endif %}"
+                         style="width: {% if cours.capacite_max > 0 %}{% widthratio inscrits cours.capacite_max 100 %}{% else %}0{% endif %}%"></div>
+                  </div>
+                </div>
+                <div class="reservation-item__status">
+                  <span class="badge badge-green">Planifié</span>
+                </div>
+              </div>
+              {% endwith %}
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="empty-mini">
+            <span class="empty-mini__icon"><img src="{% static 'img/icon-empty.svg' %}" alt="Rien à venir"></span>
+            <p>Aucun cours à venir planifié.</p>
+          </div>
+        {% endif %}
+
+        <!-- Cours passés -->
+        {% if mes_cours_passes %}
+        <div class="mt-6">
+          <h3 style="font-size:var(--fs-sm); color:var(--gray-400); text-transform:uppercase; letter-spacing:1px; margin-bottom:var(--sp-3);">Récents (passés)</h3>
+          {% for cours in mes_cours_passes %}
+            <div class="reservation-item" style="opacity:0.6;">
+              <div class="reservation-item__date">
+                <span class="res-day">{{ cours.date_heure|date:"d" }}</span>
+                <span class="res-month">{{ cours.date_heure|date:"M" }}</span>
+              </div>
+              <div class="reservation-item__info">
+                <div class="res-title">{{ cours.titre }}</div>
+                <div class="res-meta">{{ cours.date_heure|date:"H:i" }} · {{ cours.duree_minutes }} min</div>
+              </div>
+              <span class="badge badge-gray">Terminé</span>
+            </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- ── Ajouter une fiche de progression ──────────── -->
+      <div class="espace-section anim-fade-up delay-3" id="section-add-progression">
+        <div class="espace-section__header">
+          <h2 class="espace-section__title">📝 Ajouter une progression</h2>
+        </div>
+
+        <form method="post" action="{% url 'ajouter_progression' %}" id="form-progression">
+          {% csrf_token %}
+          <div class="form-group">
+            <label class="form-label" for="sel-membre">Élève</label>
+            <select name="membre_id" id="sel-membre" class="form-control" required>
+              <option value="">— Choisir un élève —</option>
+              {% for eleve in mes_eleves %}
+                <option value="{{ eleve.id }}">{{ eleve.get_full_name|default:eleve.username }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-row-2">
+            <div class="form-group">
+              <label class="form-label" for="inp-poids">Poids (kg)</label>
+              <input type="number" step="0.1" name="poids_kg" id="inp-poids" class="form-control" placeholder="ex: 72.5">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="inp-taille">Tour de taille (cm)</label>
+              <input type="number" step="0.1" name="tour_taille_cm" id="inp-taille" class="form-control" placeholder="ex: 80.0">
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="inp-notes">Notes / Observations</label>
+            <textarea name="notes" id="inp-notes" class="form-control" rows="3"
+                      placeholder="Ex : Bonne séance, amélioration sur les squats..."></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary w-full" id="btn-submit-progression">
+            Enregistrer la progression →
+          </button>
+        </form>
+      </div>
+
+    </div><!-- /.espace-grid -->
+
+    <!-- ── Tableau des élèves ──────────────────────────────── -->
+    <div class="espace-section anim-fade-up delay-4" id="section-eleves" style="margin-top: var(--sp-8);">
+      <div class="espace-section__header">
+        <h2 class="espace-section__title">Mes élèves</h2>
+        <span class="badge badge-red">{{ total_eleves }} inscrit{{ total_eleves|pluralize }}</span>
+      </div>
+
+      {% if mes_eleves %}
+        <div class="eleves-grid">
+          {% for eleve in mes_eleves %}
+            <div class="eleve-card" id="eleve-{{ eleve.id }}">
+              <div class="eleve-avatar">{{ eleve.username|first|upper }}</div>
+              <div class="eleve-info">
+                <div class="eleve-name">{{ eleve.get_full_name|default:eleve.username }}</div>
+                <div class="eleve-meta text-muted" style="font-size:var(--fs-xs);">{{ eleve.email }}</div>
+                {% if eleve.membre %}
+                  <span class="badge badge-blue mt-2">{{ eleve.membre.get_niveau_fitness_display }}</span>
+                {% endif %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="empty-mini">
+          <span class="empty-mini__icon"><img src="{% static 'img/icon-empty.svg' %}" alt="Aucun élève"></span>
+          <p>Aucun élève inscrit à vos cours pour le moment.</p>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- ── Dernières fiches de progression ────────────────── -->
+    {% if dernieres_progressions %}
+    <div class="espace-section anim-fade-up delay-5" id="section-fiches" style="margin-top: var(--sp-8);">
+      <div class="espace-section__header">
+        <h2 class="espace-section__title">Dernières fiches de progression</h2>
+      </div>
+      <div class="table-wrapper">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Élève</th>
+              <th>Date</th>
+              <th>Poids (kg)</th>
+              <th>Tour de taille (cm)</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for p in dernieres_progressions %}
+              <tr>
+                <td><strong style="color:var(--white);">{{ p.membre.get_full_name|default:p.membre.username }}</strong></td>
+                <td>{{ p.date|date:"d/m/Y" }}</td>
+                <td>{{ p.poids_kg|default:"—" }}</td>
+                <td>{{ p.tour_taille_cm|default:"—" }}</td>
+                <td class="text-muted" style="max-width:220px;">{{ p.notes|truncatechars:80|default:"—" }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+</section>
+{% endblock %}

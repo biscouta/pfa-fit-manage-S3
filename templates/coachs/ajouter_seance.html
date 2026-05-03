@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Planifier une Séance Individuelle - FitManage{% endblock %}
+
+{% block content %}
+<div class="container section">
+    <div class="text-center" style="margin-bottom: var(--spacing-xl);">
+        <h1 class="section__title">Planifier une Séance Individuelle</h1>
+        <p class="text-muted">Organisez une session privée avec l'un de vos élèves.</p>
+    </div>
+
+    <div class="grid" style="grid-template-columns: 1fr; max-width: 600px; margin: 0 auto;">
+        <div class="card">
+            <form method="post">
+                {% csrf_token %}
+                
+                {% for field in form %}
+                <div class="form-group" style="margin-bottom: var(--spacing-md);">
+                    <label class="form-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.help_text %}
+                        <small class="text-muted">{{ field.help_text }}</small>
+                    {% endif %}
+                    {% for error in field.errors %}
+                        <div style="color: var(--danger-color); font-size: var(--fs-sm); margin-top: 5px;">{{ error }}</div>
+                    {% endfor %}
+                </div>
+                {% endfor %}
+
+                <div style="margin-top: var(--spacing-lg); display: flex; gap: var(--spacing-sm);">
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">Planifier la séance</button>
+                    <a href="{% url 'espace_coach' %}" class="btn btn-outline">Annuler</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
